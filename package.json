@@ -1,0 +1,17 @@
+{
+  "name": "urban-outlaw-state",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Urban Outlaw State - 3D Open-World Action Android Game (Three.js + Jetpack Compose)",
+  "scripts": {
+    "build:www": "esbuild web_src/main.js --bundle --minify --format=iife --outfile=app/src/main/assets/www/game.bundle.js && cp web_src/index.html app/src/main/assets/www/index.html && cp web_src/styles.css app/src/main/assets/www/styles.css",
+    "dev": "vite web_src"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vite": "^8.4.6"
+  }
+}
