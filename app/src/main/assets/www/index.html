@@ -107,6 +107,9 @@
         </div>
       </div>
 
+      <!-- Subtle Center Aim Reticle (shown when holding a firearm on foot) -->
+      <div id="hud-reticle" class="hud-reticle hidden"></div>
+
       <!-- Prison Custody Banner -->
       <div id="prison-custody-bar" class="prison-custody-bar hidden">
         <div class="prison-custody-info">
@@ -114,6 +117,19 @@
           <span id="prison-countdown">RELEASE IN 8S</span>
         </div>
         <button id="btn-pay-bail" class="rstar-primary-btn compact" type="button">PAY BAIL ($1,200)</button>
+      </div>
+
+      <!-- Enterable Store Interaction & Robbery Bar -->
+      <div id="store-prompt-bar" class="store-prompt-bar hidden">
+        <div class="store-prompt-info">
+          <strong id="store-prompt-name">WESTBRIDGE 24/7 BODEGA</strong>
+          <span>OPEN INTERIOR • SHOP OR HOLD UP REGISTER</span>
+        </div>
+        <div class="store-prompt-actions">
+          <button id="btn-store-armor" class="hud-chip" type="button">ARMOR $450</button>
+          <button id="btn-store-heal" class="hud-chip" type="button">MEDKIT $200</button>
+          <button id="btn-store-rob" class="hud-chip danger" type="button">ROB REGISTER</button>
+        </div>
       </div>
 
       <!-- Bottom-Left: Rockstar Rectangular Mini-Map + Vitals + Analog Touch Stick -->
@@ -134,7 +150,7 @@
         </div>
       </div>
 
-      <!-- Bottom-Right: Speedometer & Essential Controls -->
+      <!-- Bottom-Right: Speedometer & Combat/Drive Controls -->
       <div class="hud-bottom-right">
         <div class="speed-cluster">
           <span id="hud-speed" class="speed-num">0</span>
@@ -142,9 +158,10 @@
         </div>
         <div class="action-buttons-grid two-col">
           <button id="btn-car-toggle" class="act-btn" type="button">ENTER CAR</button>
+          <button id="btn-attack" class="act-btn combat" type="button">FIRE</button>
           <button id="btn-nitro" class="act-btn" type="button">SPRINT</button>
           <button id="btn-brake" class="act-btn" type="button">BRAKE</button>
-          <button id="btn-gas" class="act-btn primary" type="button">MOVE</button>
+          <button id="btn-gas" class="act-btn primary span-two" type="button">MOVE</button>
         </div>
       </div>
     </section>
@@ -188,6 +205,7 @@
             <div class="map-legend">
               <span><i class="lg-dot player"></i>Player</span>
               <span><i class="lg-dot gps"></i>Waypoint</span>
+              <span><i class="lg-dot store"></i>Store</span>
               <span><i class="lg-dot stash"></i>Stash</span>
               <span><i class="lg-dot prison"></i>Prison</span>
               <span><i class="lg-dot cop"></i>NYPD</span>

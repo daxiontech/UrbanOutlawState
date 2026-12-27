@@ -6,7 +6,7 @@ export const LOADING_SLIDES = [
     isSplashWithBar: true,
     title: 'URBAN OUTLAW STATE',
     tag: '77.4 KM² NEW YORK STATE',
-    tip: 'Explore Westbridge, Midtown, Brooklyn Crossing, Westbridge Correctional, and Liberty Harbor in full 3D.',
+    tip: 'Explore Westbridge, Midtown, Brooklyn Crossing, Westbridge Correctional, and Liberty Beach in 3D.',
     status: 'Initializing World Engine...'
   },
   {
@@ -16,8 +16,8 @@ export const LOADING_SLIDES = [
     isSplashWithBar: false,
     title: 'ETHAN COLE & NADIA REYES',
     tag: 'DUAL PROTAGONISTS',
-    tip: 'Drag anywhere on screen to orbit 360° around your character or vehicle and customize outfits, hair, and weapons.',
-    status: 'Loading Protagonists & Loadouts...'
+    tip: 'Equip firearms or fists from the Radial Wheel, drag to orbit 360°, and customize outfits and gear.',
+    status: 'Loading Protagonists & Combat Gear...'
   },
   {
     id: 'bridge',
@@ -26,8 +26,8 @@ export const LOADING_SLIDES = [
     isSplashWithBar: false,
     title: 'EAST RIVER CROSSING',
     tag: 'BROOKLYN & MANHATTAN',
-    tip: 'Cross the Brooklyn suspension span as sunset transitions seamlessly into city nightfall.',
-    status: 'Streaming Skyline & Bridge Geometry...'
+    tip: 'Cross the Brooklyn suspension span or visit Liberty Harbor Beach where locals and tourists gather.',
+    status: 'Streaming Skyline & Landmarks...'
   },
   {
     id: 'highway',
@@ -36,8 +36,8 @@ export const LOADING_SLIDES = [
     isSplashWithBar: false,
     title: 'NEW YORK APPROACH',
     tag: 'I-87 & WESTBRIDGE CORRIDOR',
-    tip: 'Push tuned street coupes down Hudson Expressway, watch opposing traffic, and avoid high-speed collisions.',
-    status: 'Building Highway Lanes & Collision Physics...'
+    tip: 'Walk into any open store across Westbridge or Manhattan to buy armor and medkits—or rob the register.',
+    status: 'Populating Stores & Street Life...'
   },
   {
     id: 'police',
@@ -45,9 +45,9 @@ export const LOADING_SLIDES = [
     isNative16x9: false,
     isSplashWithBar: false,
     title: 'NYPD CONTAINMENT',
-    tag: 'SEARCH ZONES & PURSUIT',
-    tip: 'Escape NYPD search zone perimeters on the radar or respray at Westbridge Customs before getting busted.',
-    status: 'Calibrating NYPD Road Pursuit...'
+    tag: 'PATROLS & ARREST UNITS',
+    tip: 'NYPD cruisers conduct street stops and officers exit patrol cars on foot to pursue and arrest suspects.',
+    status: 'Calibrating NYPD Pursuit AI...'
   },
   {
     id: 'liberty',
@@ -56,7 +56,7 @@ export const LOADING_SLIDES = [
     isSplashWithBar: false,
     title: 'LIBERTY HARBOR',
     tag: 'SOUTHERN WATERWAYS',
-    tip: 'Contraband cash drops appear along Liberty Harbor piers, Midtown alleys, and the Westbridge Correctional perimeter.',
+    tip: 'Watch the sunset behind Lady Liberty from the sandy Westbridge Shoreline Beach or Battery Pier.',
     status: 'Finalizing 77.4 km² World State...'
   }
 ];
@@ -68,11 +68,91 @@ export const PRISON_BOUNDS = {
   d: 64
 };
 
+// Sandy beachfront overlooking Liberty Harbor
+export const BEACH_BOUNDS = {
+  cx: -275,
+  cz: 185,
+  w: 250,
+  d: 58
+};
+
+// Enterable, interactable & robbable 3D storefronts positioned cleanly facing roads
+export const STORES_LIST = [
+  {
+    id: 'westbridge_bodega',
+    name: 'Westbridge 24/7 Bodega',
+    type: 'convenience',
+    x: -446,
+    z: -396,
+    facing: 0, // +Z faces road at z = -420.. or let's face +X/-Z carefully: road is at x=-420, z=-420!
+    // Facing +Math.PI/2 (+X) faces straight onto x=-420 avenue!
+    rotY: Math.PI / 2,
+    accent: '#e6c367',
+    lootMin: 1250,
+    lootMax: 2400
+  },
+  {
+    id: 'westbridge_arms',
+    name: 'Westbridge Pawn & Arms',
+    type: 'armory',
+    x: -394,
+    z: -346,
+    rotY: -Math.PI / 2, // Faces -X onto x=-420 avenue!
+    accent: '#e04856',
+    lootMin: 2200,
+    lootMax: 3900
+  },
+  {
+    id: 'docks_market',
+    name: 'Docks Liquor & Lotto',
+    type: 'convenience',
+    x: -446,
+    z: -36,
+    rotY: Math.PI / 2, // Faces +X onto x=-420 avenue
+    accent: '#3cb371',
+    lootMin: 1100,
+    lootMax: 2100
+  },
+  {
+    id: 'midtown_apparel',
+    name: 'Midtown Outfitter',
+    type: 'clothing',
+    x: 214,
+    z: -215,
+    rotY: Math.PI / 2, // Faces +X onto x=240 Fifth Ave!
+    accent: '#60a5fa',
+    lootMin: 1800,
+    lootMax: 3200
+  },
+  {
+    id: 'fifth_ave_jewelry',
+    name: 'Fifth Ave Watch & Vault',
+    type: 'jewelry',
+    x: 266,
+    z: -105,
+    rotY: -Math.PI / 2, // Faces -X onto x=240 Fifth Ave!
+    accent: '#f3e5ab',
+    lootMin: 3100,
+    lootMax: 5200
+  },
+  {
+    id: 'financial_express',
+    name: 'Wall St 24/7 Express',
+    type: 'convenience',
+    x: 214,
+    z: 195,
+    rotY: Math.PI / 2, // Faces +X onto x=240!
+    accent: '#3cb371',
+    lootMin: 1500,
+    lootMax: 2900
+  }
+];
+
 export const DISTRICTS = [
   {
     id: 'westbridge_town',
     name: 'Westbridge Old Town',
-    subtitle: 'Upstate Hub • Customs Bay & Loft',
+    subtitle: 'Upstate Hub • Bodega, Arms & Customs',
     x: -420,
     z: -420,
     radius: 210,
@@ -94,13 +174,24 @@ export const DISTRICTS = [
   {
     id: 'westbridge_docks',
     name: 'Westbridge Rail & Docks',
-    subtitle: 'Freight Yards • Elevated Metro',
+    subtitle: 'Freight Yards • Waterfront Liquor',
     x: -460,
     z: -10,
     radius: 185,
     color: '#e0a96d',
     threat: 'MEDIUM',
     landmark: 'Metro Freight Yard'
+  },
+  {
+    id: 'liberty_beach',
+    name: 'Westbridge Shoreline Beach',
+    subtitle: 'Boardwalk • Palms & Sunbathers',
+    x: -275,
+    z: 185,
+    radius: 150,
+    color: '#fde68a',
+    threat: 'LOW',
+    landmark: 'Sandy Boardwalk'
   },
   {
     id: 'hudson_corridor',
@@ -116,7 +207,7 @@ export const DISTRICTS = [
   {
     id: 'midtown',
     name: 'Midtown Skyline',
-    subtitle: 'Empire Spire • Fifth Ave',
+    subtitle: 'Empire Spire • Outfitter & Jewelry',
     x: 280,
     z: -220,
     radius: 220,
@@ -149,22 +240,22 @@ export const DISTRICTS = [
   {
     id: 'liberty_harbor',
     name: 'Liberty Harbor',
-    subtitle: 'Upper Bay • Ferry Lanes',
+    subtitle: 'Liberty Island • Statue & Ferry Bay',
     x: -260,
     z: 420,
     radius: 200,
     color: '#a7f3d0',
     threat: 'LOW',
-    landmark: 'Liberty Island'
+    landmark: 'Statue of Liberty'
   }
 ];
 
 export const WEAPONS_LIST = [
-  { id: 'unarmed', name: 'Fists / Unarmed', short: 'FISTS', slot: 0, dmg: 15, desc: 'Close-quarters street brawling' },
-  { id: 'pistol', name: '9mm Heavy Pistol', short: 'PISTOL', slot: 1, dmg: 48, desc: 'Standard semi-auto sidearm' },
-  { id: 'smg', name: 'Micro SMG', short: 'SMG', slot: 2, dmg: 64, desc: 'Compact drive-by rapid fire' },
-  { id: 'rifle', name: 'Tactical Carbine', short: 'CARBINE', slot: 3, dmg: 85, desc: 'Mid-range precision assault rifle' },
-  { id: 'shotgun', name: 'Pump Shotgun', short: 'SHOTGUN', slot: 4, dmg: 94, desc: 'Heavy close-range breaching scattergun' }
+  { id: 'unarmed', name: 'Fists / Unarmed', short: 'FISTS', slot: 0, dmg: 22, fireRate: 0.42, desc: 'Close-quarters street brawling' },
+  { id: 'pistol', name: '9mm Heavy Pistol', short: 'PISTOL', slot: 1, dmg: 45, fireRate: 0.34, desc: 'Standard semi-auto sidearm' },
+  { id: 'smg', name: 'Micro SMG', short: 'SMG', slot: 2, dmg: 24, fireRate: 0.11, desc: 'Compact drive-by rapid fire' },
+  { id: 'rifle', name: 'Tactical Carbine', short: 'CARBINE', slot: 3, dmg: 38, fireRate: 0.14, desc: 'Mid-range precision assault rifle' },
+  { id: 'shotgun', name: 'Pump Shotgun', short: 'SHOTGUN', slot: 4, dmg: 95, fireRate: 0.72, desc: 'Heavy close-range breaching scattergun' }
 ];
 
 export const ACCESSORIES_LIST = [

@@ -211,7 +211,13 @@ function updateHudTelemetry(tel) {
   $('btn-car-toggle').textContent = tel.inVehicle ? 'EXIT CAR' : 'ENTER CAR';
   $('btn-gas').textContent = tel.inVehicle ? 'GAS' : 'WALK';
   $('btn-nitro').textContent = tel.inVehicle ? 'NITRO' : 'SPRINT';
+  $('bar-health').style.width = `${Math.max(0, Math.min(100, Math.round(tel.health)))}%`;
+  $('bar-armor').style.width = `${Math.max(0, Math.min(100, Math.round(tel.armor)))}%`;
   $('bar-nitro').style.width = `${Math.round(tel.nitro)}%`;
+
+  const activeWeapon = state.profiles[state.activeProtagonist].weapon;
+  $('btn-attack').textContent = activeWeapon === 'unarmed' ? 'PUNCH' : 'FIRE';
+  $('hud-reticle').classList.toggle('hidden', tel.inVehicle || activeWeapon === 'unarmed' || tel.inPrisonCustody);
 
   refreshStarsUI(tel.wantedStars);
 
@@ -226,6 +232,15 @@ function updateHudTelemetry(tel) {
     $('bar-search-cd').style.width = `${pct}%`;
   } else {
     searchPill.classList.add('hidden');
+  }
+
+  // Enterable Store Interaction & Robbery Prompt
+  const storeBar = $('store-prompt-bar');
+  if (tel.activeStore && !tel.inPrisonCustody) {
+    storeBar.classList.remove('hidden');
+    $('store-prompt-name').textContent = tel.activeStore.name.toUpperCase();
+  } else {
+    storeBar.classList.add('hidden');
   }
 
   // Prison Custody Banner
@@ -550,6 +565,33 @@ $('btn-pay-bail').onclick = () => {
   refreshProfileUI();
 };
 
+// Store Interactions & Robbery
+function handleStoreBuy(type) {
+  const p = state.profiles[state.activeProtagonist];
+  const cost = type === 'armor' ? 450 : 200;
+  if (p.cash < cost) {
+    showToast('NOT ENOUGH CASH');
+    return;
+  }
+  const res = world.buyFromActiveStore(type);
+  if (res) {
+    p.cash -= res.cost;
+    refreshProfileUI();
+    showToast(res.msg);
+  }
+}
+$('btn-store-armor').onclick = () => handleStoreBuy('armor');
+$('btn-store-heal').onclick = () => handleStoreBuy('heal');
+$('btn-store-rob').onclick = () => {
+  const loot = world.robActiveStore();
+  if (loot > 0) {
+    const p = state.profiles[state.activeProtagonist];
+    p.cash += loot;
+    refreshProfileUI();
+    showToast(`+$${loot.toLocaleString()} REGISTER ROBBED!`);
+  }
+};
+
 // ==================== 360-DEGREE TOUCH-DRAG CAMERA ORBIT ====================
 function attachOrbitDrag(el, allowDoubleTap) {
   let dragId = null;
@@ -605,6 +647,7 @@ function bindHold(el, onState) {
 bindHold($('btn-gas'), (v) => { world.input.throttle = v; });
 bindHold($('btn-brake'), (v) => { world.input.brake = v; });
 bindHold($('btn-nitro'), (v) => { world.input.nitro = !!v; });
+bindHold($('btn-attack'), (v) => { world.input.attack = !!v; });
 
 const joyZone = $('joystick-zone');
 const joyKnob = $('joystick-knob');
@@ -653,6 +696,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'a' || e.key === 'ArrowLeft') world.input.steer = 1;
   if (e.key === 'd' || e.key === 'ArrowRight') world.input.steer = -1;
   if (e.key === 'Shift') world.input.nitro = true;
+  if (e.key === ' ') world.input.attack = true;
   if (e.key === 'f' || e.key === 'F') $('btn-car-toggle').click();
   if (e.key === 'm' || e.key === 'M') openModal(state.modal === 'map' ? null : 'map');
   if (e.key === 'q' || e.key === 'Q' || e.key === 'Tab') {
@@ -665,6 +709,7 @@ window.addEventListener('keyup', (e) => {
   if (e.key === 's' || e.key === 'ArrowDown') world.input.brake = 0;
   if (e.key === 'a' || e.key === 'ArrowLeft' || e.key === 'd' || e.key === 'ArrowRight') world.input.steer = 0;
   if (e.key === 'Shift') world.input.nitro = false;
+  if (e.key === ' ') world.input.attack = false;
 });
 
 refreshProfileUI();

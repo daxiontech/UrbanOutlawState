@@ -450,6 +450,251 @@ export function buildInmateRig(seed = 0) {
   return { root, armL, armR, legL, legR };
 }
 
+/**
+ * Diverse Civilian NPC Rig with white/black/brown skintones, varied hairstyles,
+ * and location-based clothing ('beach' | 'business' | 'casual' | 'clerk').
+ */
+export function buildNpcRig({ zone = 'casual', seed = 0 } = {}) {
+  const skinPalette = [
+    0xeac0a8, // light white
+    0xdcb094, // fair-olive
+    0xa96f4b, // brown
+    0x8d5738, // warm brown
+    0x6a3c22, // black
+    0x4d2c19  // deep black
+  ];
+  const hairPalette = [0x141212, 0x2b1b14, 0x563522, 0x8f6239, 0xb8945a];
+  const skin = skinPalette[(seed * 7 + 3) % skinPalette.length];
+  const hairCol = hairPalette[(seed * 5 + 1) % hairPalette.length];
+  const isFemale = seed % 2 === 1;
+
+  const root = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.6 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: hairCol, roughness: 0.82 });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x16161a });
+
+  let topCol, botCol, shoeCol;
+  let bareArms = false;
+  let shorts = false;
+
+  if (zone === 'beach') {
+    const tops = isFemale ? [0xd94668, 0xf59e0b, 0x2dd4bf, 0xf8fafc, 0x3b82f6] : [skin, 0xf8fafc, 0x38bdf8, 0xfacc15];
+    const bots = [0x0ea5e9, 0xf43f5e, 0xfbbf24, 0x14b8a6, 0xf8fafc];
+    topCol = tops[seed % tops.length];
+    botCol = bots[(seed * 3) % bots.length];
+    shoeCol = skin; // barefoot / sandals
+    bareArms = true;
+    shorts = true;
+  } else if (zone === 'business') {
+    const suits = [0x1e2430, 0x2d3340, 0x3a2e2e, 0x1a2634, 0x4b5563];
+    topCol = suits[seed % suits.length];
+    botCol = topCol;
+    shoeCol = 0x111216;
+  } else if (zone === 'clerk') {
+    topCol = [0x1e40af, 0x991b1b, 0x166534, 0x374151][seed % 4];
+    botCol = 0x181b22;
+    shoeCol = 0x141518;
+  } else {
+    const casualTops = [0x2c3e50, 0x7f1d1d, 0x3f6212, 0xd4d4d8, 0x92400e, 0x312e81, 0xbe185d];
+    const casualBots = [0x1b2436, 0x27272a, 0x334155, 0x171920];
+    topCol = casualTops[seed % casualTops.length];
+    botCol = casualBots[(seed * 3) % casualBots.length];
+    shoeCol = seed % 3 === 0 ? 0xf1f5f9 : 0x18181b;
+    bareArms = seed % 3 === 0;
+  }
+
+  const topMat = new THREE.MeshStandardMaterial({ color: topCol, roughness: 0.72 });
+  const botMat = new THREE.MeshStandardMaterial({ color: botCol, roughness: 0.78 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: shoeCol, roughness: 0.6 });
+
+  const hipY = isFemale ? 0.88 : 0.90;
+  const torso = new THREE.Mesh(makeTorsoGeo(isFemale), topMat);
+  torso.scale.set(isFemale ? 1.04 : 1.12, 1.0, 0.70);
+  torso.position.y = hipY - 0.02;
+  root.add(torso);
+
+  // Store Clerk Apron
+  if (zone === 'clerk') {
+    const apron = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.44, 0.04), new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }));
+    apron.position.set(0, hipY + 0.16, 0.12);
+    root.add(apron);
+  }
+
+  // Head & Face
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.054, 0.11, 10), skinMat);
+  neck.position.y = hipY + 0.61;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.118, 14, 12), skinMat);
+  head.scale.set(0.90, 1.06, 0.95);
+  head.position.y = hipY + 0.74;
+  root.add(neck, head);
+
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), eyeMat);
+    eye.position.set(s * 0.042, hipY + 0.755, 0.102);
+    root.add(eye);
+  }
+
+  // Diverse Hairstyles
+  const hairVariant = seed % 5;
+  if (isFemale) {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.123, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+    cap.position.y = hipY + 0.75;
+    root.add(cap);
+    if (hairVariant % 2 === 0) {
+      // Ponytail
+      const pony = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.19, 4, 8), hairMat);
+      pony.position.set(0, hipY + 0.72, -0.14);
+      pony.rotation.x = 0.45;
+      root.add(pony);
+    } else {
+      // Shoulder bob / waves
+      const back = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.22, 12, 1, false, Math.PI * 0.4, Math.PI * 1.2), hairMat);
+      back.position.set(0, hipY + 0.67, -0.02);
+      root.add(back);
+    }
+  } else {
+    if (hairVariant === 0) {
+      // Curly afro / top
+      const topH = new THREE.Mesh(new THREE.SphereGeometry(0.128, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      topH.position.y = hipY + 0.77;
+      root.add(topH);
+    } else if (hairVariant === 1) {
+      // Baseball cap
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), topMat);
+      cap.position.y = hipY + 0.76;
+      const brim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.12), topMat);
+      brim.position.set(0, hipY + 0.79, 0.11);
+      root.add(cap, brim);
+    } else {
+      // Clean fade / short cut
+      const fade = new THREE.Mesh(new THREE.SphereGeometry(0.121, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+      fade.position.y = hipY + 0.755;
+      root.add(fade);
+    }
+  }
+
+  // Arms & Phone prop
+  const armMat = bareArms ? skinMat : topMat;
+  const upperGeo = makeLimbGeo(0.048, 0.043, 0.036, 0.25);
+  const foreGeo = makeLimbGeo(0.036, 0.032, 0.024, 0.23);
+
+  function makeNpcArm(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * (isFemale ? 0.195 : 0.225), hipY + 0.51, 0);
+    const up = new THREE.Mesh(upperGeo, armMat);
+    const fore = new THREE.Mesh(foreGeo, (bareArms || zone === 'clerk') ? skinMat : armMat);
+    fore.position.y = -0.24;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), skinMat);
+    hand.position.y = -0.47;
+    pivot.add(up, fore, hand);
+    return pivot;
+  }
+
+  const armL = makeNpcArm(-1);
+  const armR = makeNpcArm(1);
+  const phoneProp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.06, 0.012), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  phoneProp.position.set(0, -0.48, 0.03);
+  phoneProp.visible = false;
+  armR.add(phoneProp);
+
+  // Legs (Shorts show bare calves!)
+  const thighGeo = makeLimbGeo(0.075, 0.062, 0.048, 0.40);
+  const calfGeo = makeLimbGeo(0.048, 0.045, 0.032, 0.40);
+
+  function makeNpcLeg(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.098, hipY - 0.02, 0);
+    const thigh = new THREE.Mesh(thighGeo, botMat);
+    const calf = new THREE.Mesh(calfGeo, shorts ? skinMat : botMat);
+    calf.position.y = -0.39;
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.05, 0.175), shoeMat);
+    shoe.position.set(0, -0.80, 0.03);
+    pivot.add(thigh, calf, shoe);
+    return pivot;
+  }
+
+  const legL = makeNpcLeg(-1);
+  const legR = makeNpcLeg(1);
+  root.add(armL, armR, legL, legR);
+
+  return { root, armL, armR, legL, legR, phoneProp };
+}
+
+/**
+ * Uniformed NYPD Officer Rig (navy uniform, peaked cap, shield badge, duty belt, pistol).
+ */
+export function buildOfficerRig(seed = 0) {
+  const skinPalette = [0xe8beaa, 0x76452a, 0xa87150, 0xd9a78c];
+  const skin = skinPalette[seed % skinPalette.length];
+
+  const root = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.58 });
+  const navyMat = new THREE.MeshStandardMaterial({ color: 0x111e36, roughness: 0.68 });
+  const darkPantsMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.72 });
+  const beltMat = new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.45 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.25 });
+
+  const hipY = 0.91;
+  const torso = new THREE.Mesh(makeTorsoGeo(false), navyMat);
+  torso.scale.set(1.16, 1.0, 0.72);
+  torso.position.y = hipY - 0.02;
+
+  // Duty Belt & Gold NYPD Shield Badge
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 14), beltMat);
+  belt.scale.set(1.18, 1, 0.74);
+  belt.position.y = hipY + 0.04;
+
+  const badge = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.02), goldMat);
+  badge.position.set(-0.08, hipY + 0.39, 0.15);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), skinMat);
+  head.scale.set(0.92, 1.06, 0.95);
+  head.position.y = hipY + 0.74;
+
+  // Peaked NYPD Cap
+  const capCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.118, 0.08, 14), navyMat);
+  capCrown.position.y = hipY + 0.83;
+  const capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.018, 0.12), beltMat);
+  capBrim.position.set(0, hipY + 0.80, 0.11);
+  const capBadge = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.042, 0.02), goldMat);
+  capBadge.position.set(0, hipY + 0.84, 0.128);
+
+  const armGeo = makeLimbGeo(0.055, 0.046, 0.034, 0.46);
+  const armL = new THREE.Group();
+  armL.position.set(-0.23, hipY + 0.51, 0);
+  armL.add(new THREE.Mesh(armGeo, navyMat));
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), skinMat);
+  handL.position.y = -0.47;
+  armL.add(handL);
+
+  const armR = new THREE.Group();
+  armR.position.set(0.23, hipY + 0.51, 0);
+  armR.add(new THREE.Mesh(armGeo, navyMat));
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), skinMat);
+  handR.position.y = -0.47;
+  const pistol = _createWeaponMesh('pistol');
+  pistol.position.set(0, -0.48, 0.08);
+  pistol.rotation.x = Math.PI / 2;
+  armR.add(handR, pistol);
+
+  const legGeo = makeLimbGeo(0.082, 0.062, 0.042, 0.82);
+  const legL = new THREE.Group();
+  legL.position.set(-0.10, hipY - 0.02, 0);
+  legL.add(new THREE.Mesh(legGeo, darkPantsMat));
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.19), beltMat);
+  bootL.position.set(0, -0.83, 0.04);
+  legL.add(bootL);
+
+  const legR = new THREE.Group();
+  legR.position.set(0.10, hipY - 0.02, 0);
+  legR.add(new THREE.Mesh(legGeo, darkPantsMat));
+  const bootR = bootL.clone();
+  legR.add(bootR);
+
+  root.add(torso, belt, badge, head, capCrown, capBrim, capBadge, armL, armR, legL, legR);
+  return { root, armL, armR, legL, legR };
+}
+
 function _createWeaponMesh(weaponId) {
   const grp = new THREE.Group();
   const gunMetal = new THREE.MeshStandardMaterial({ color: 0x20242c, metalness: 0.82, roughness: 0.28 });
