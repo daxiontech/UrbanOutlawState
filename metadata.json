@@ -1,0 +1,6 @@
+{
+  "name": "Urban Outlaw State",
+  "description": "Urban Outlaw State: Day 1 Complete Foundation Build developed by Dakinora — 77.4 km² continuous New York State open world with Nadia Reyes & Ethan Cole, Westbridge, character customization, and dual maps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

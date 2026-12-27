@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Urban Outlaw State</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world-canvas"></canvas>
+
+    <!-- MAIN MENU (CLEAN 16:9 LANDSCAPE - ROCKSTAR / GTA VI) -->
+    <section id="screen-menu" class="screen active">
+      <img id="menu-bg-img" class="full-bg-16x9" src="./assets/art/bg_main_menu.png" alt="Urban Outlaw State" />
+      <div class="menu-vignette"></div>
+
+      <header class="menu-topbar">
+        <span class="studio-tag">DAKINORA</span>
+        <div class="menu-top-actions">
+          <button id="btn-menu-protagonist" class="rstar-pill" type="button">
+            <span id="menu-prot-name">ETHAN COLE</span>
+            <span class="sub-hint">SWITCH</span>
+          </button>
+          <button id="btn-menu-settings" class="rstar-icon-btn" type="button" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+
+      <footer class="menu-dock">
+        <div class="menu-bar">
+          <button id="btn-enter-state" class="rstar-primary-btn" type="button">ENTER STATE</button>
+          <button id="btn-resume-world" class="rstar-nav-btn hidden" type="button">RESUME</button>
+          <button id="btn-menu-custom" class="rstar-nav-btn" type="button">CHARACTERS</button>
+          <button id="btn-menu-maps" class="rstar-nav-btn" type="button">WORLD MAP</button>
+        </div>
+        <div class="menu-meta-line">
+          <span id="menu-sector-info">WESTBRIDGE OLD TOWN • DOMINATOR GT COUPE</span>
+          <span id="menu-cash-info" class="cash-text">$14,500</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- LOADING SCREEN (16:9 LANDSCAPE) -->
+    <section id="screen-loading" class="screen">
+      <div id="loading-ambient-bg" class="loading-ambient"></div>
+      <div id="loading-stage" class="loading-stage">
+        <img id="loading-img" src="./assets/art/bg_loading_splash.png" alt="Loading Urban Outlaw State" />
+      </div>
+      <div class="loading-scrim"></div>
+
+      <header class="loading-topbar">
+        <div class="loading-tag-group">
+          <button id="btn-loading-back" class="rstar-icon-btn" type="button" aria-label="Back">←</button>
+          <span id="loading-region-tag" class="region-tag">77.4 KM² NEW YORK STATE</span>
+        </div>
+        <div class="loading-controls-top">
+          <button id="btn-slide-prev" class="rstar-icon-btn" type="button" aria-label="Previous">‹</button>
+          <button id="btn-slide-next" class="rstar-icon-btn" type="button" aria-label="Next">›</button>
+          <button id="btn-skip-loading" class="rstar-primary-btn compact" type="button">ENTER WORLD</button>
+        </div>
+      </header>
+
+      <footer class="loading-footer">
+        <div id="loading-text-block" class="loading-text-block">
+          <div id="loading-slide-title" class="loading-title">URBAN OUTLAW STATE</div>
+          <p id="loading-slide-tip" class="loading-tip"></p>
+        </div>
+        <div class="loading-bar-wrap">
+          <div class="loading-bar-meta">
+            <span id="loading-status-line">Initializing World Engine...</span>
+            <span id="loading-percent" class="percent-text">0%</span>
+          </div>
+          <div class="loading-track">
+            <div id="loading-fill" class="loading-fill"></div>
+          </div>
+          <div id="loading-dots" class="loading-dots"></div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- IN-GAME HUD (CLEAN ROCKSTAR LANDSCAPE — NO CAM/HEAT/STYLE/TIME BUTTONS) -->
+    <section id="screen-hud" class="screen hud-layer">
+      <div class="hud-top-left">
+        <div class="hud-district-block">
+          <span id="hud-district-name" class="district-title">WESTBRIDGE OLD TOWN</span>
+          <span id="hud-gps-dist" class="district-sub">GPS 640M • MIDTOWN</span>
+        </div>
+        <div id="hud-search-pill" class="hud-search-pill hidden">
+          <span id="hud-search-label">NYPD PURSUIT</span>
+          <div class="vital-track"><div id="bar-search-cd" class="vital-fill search-cd"></div></div>
+        </div>
+        <div id="hud-toast" class="hud-toast hidden"></div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-quick-actions">
+          <button id="btn-hud-wheel" class="hud-chip" type="button">LOADOUT</button>
+          <button id="btn-hud-switch" class="hud-chip" type="button">ETHAN ⇄</button>
+          <button id="btn-hud-pause" class="hud-chip" type="button">MENU</button>
+        </div>
+        <div class="hud-stats-stack">
+          <div class="hud-cash-row">
+            <span id="hud-equipped-weapon" class="hud-weapon-tag">9MM PISTOL</span>
+            <span id="hud-cash" class="hud-cash">$14,500</span>
+          </div>
+          <div id="hud-stars" class="hud-stars">☆☆☆☆☆</div>
+        </div>
+      </div>
+
+      <!-- Prison Custody Banner -->
+      <div id="prison-custody-bar" class="prison-custody-bar hidden">
+        <div class="prison-custody-info">
+          <strong>WESTBRIDGE CORRECTIONAL // IN CUSTODY</strong>
+          <span id="prison-countdown">RELEASE IN 8S</span>
+        </div>
+        <button id="btn-pay-bail" class="rstar-primary-btn compact" type="button">PAY BAIL ($1,200)</button>
+      </div>
+
+      <!-- Bottom-Left: Rockstar Rectangular Mini-Map + Vitals + Analog Touch Stick -->
+      <div class="hud-bottom-left">
+        <div class="radar-and-vitals">
+          <div id="btn-open-map" class="minimap-frame" role="button" tabindex="0" aria-label="Open Dual World Map">
+            <canvas id="minimap-canvas" width="260" height="165"></canvas>
+          </div>
+          <div class="vitals-row">
+            <div class="vital-track"><div id="bar-health" class="vital-fill health"></div></div>
+            <div class="vital-track"><div id="bar-armor" class="vital-fill armor"></div></div>
+            <div class="vital-track"><div id="bar-nitro" class="vital-fill nitro"></div></div>
+          </div>
+        </div>
+
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right: Speedometer & Essential Controls -->
+      <div class="hud-bottom-right">
+        <div class="speed-cluster">
+          <span id="hud-speed" class="speed-num">0</span>
+          <span id="hud-mode-label" class="speed-unit">FOOT</span>
+        </div>
+        <div class="action-buttons-grid two-col">
+          <button id="btn-car-toggle" class="act-btn" type="button">ENTER CAR</button>
+          <button id="btn-nitro" class="act-btn" type="button">SPRINT</button>
+          <button id="btn-brake" class="act-btn" type="button">BRAKE</button>
+          <button id="btn-gas" class="act-btn primary" type="button">MOVE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GTA VI RADIAL WEAPON & ACCESSORY WHEEL -->
+    <section id="screen-wheel" class="screen wheel-overlay">
+      <div class="wheel-header">
+        <span id="wheel-char-tag">ETHAN COLE • WEAPONS &amp; ACCESSORIES</span>
+        <button id="btn-wheel-close" class="rstar-primary-btn compact" type="button">DONE</button>
+      </div>
+      <div class="wheel-container">
+        <svg id="wheel-svg" viewBox="-220 -220 440 440" class="wheel-svg"></svg>
+        <div class="wheel-center">
+          <span class="wheel-center-kicker">EQUIPPED</span>
+          <strong id="wheel-center-title">9MM PISTOL</strong>
+          <span id="wheel-center-sub">Tap slice to equip weapon or toggle gear</span>
+          <div id="wheel-active-gear" class="wheel-active-gear"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: DUAL WORLD MAPS -->
+    <section id="screen-map" class="screen modal-overlay">
+      <div class="modal-shell">
+        <header class="modal-header">
+          <div class="modal-title-group">
+            <button id="btn-map-back" class="rstar-icon-btn" type="button">←</button>
+            <div>
+              <h2>NEW YORK STATE &amp; WESTBRIDGE</h2>
+              <p>77.4 km² Continuous World • Tap map to set GPS destination</p>
+            </div>
+          </div>
+          <div class="map-layer-tabs">
+            <button id="tab-map-macro" class="tab-btn active" type="button">NY STATE MACRO</button>
+            <button id="tab-map-westbridge" class="tab-btn" type="button">WESTBRIDGE DETAIL</button>
+          </div>
+        </header>
+        <div class="map-body">
+          <div class="map-canvas-wrap">
+            <canvas id="fullmap-canvas" width="900" height="540"></canvas>
+            <div class="map-legend">
+              <span><i class="lg-dot player"></i>Player</span>
+              <span><i class="lg-dot gps"></i>Waypoint</span>
+              <span><i class="lg-dot stash"></i>Stash</span>
+              <span><i class="lg-dot prison"></i>Prison</span>
+              <span><i class="lg-dot cop"></i>NYPD</span>
+            </div>
+          </div>
+          <aside class="map-sidebar">
+            <div id="map-district-list" class="district-list"></div>
+            <button id="btn-fast-travel" class="rstar-primary-btn full" type="button">FAST TRAVEL</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE 3D CHARACTER CUSTOMIZATION STUDIO (DRAG LEFT TO ROTATE 360°) -->
+    <section id="screen-custom" class="screen custom-studio-overlay">
+      <div id="studio-drag-area" class="studio-left-hud">
+        <header class="studio-top">
+          <button id="btn-custom-back" class="rstar-icon-btn" type="button">←</button>
+          <div>
+            <span id="custom-codename" class="studio-kicker">WESTBRIDGE RUNNER</span>
+            <h2 id="custom-name">ETHAN COLE</h2>
+          </div>
+        </header>
+        <div class="studio-orbit-hint">DRAG TO ROTATE 360°</div>
+        <div class="studio-bottom-card">
+          <p id="custom-bio"></p>
+          <div id="custom-stats" class="custom-stats"></div>
+        </div>
+      </div>
+
+      <aside class="studio-right-panel">
+        <div class="studio-tabs">
+          <button id="tab-ethan" class="tab-btn active" type="button">ETHAN COLE</button>
+          <button id="tab-nadia" class="tab-btn" type="button">NADIA REYES</button>
+        </div>
+
+        <div class="custom-scroll">
+          <div class="custom-section">
+            <label>CLOTHING &amp; OUTFITS</label>
+            <div id="opt-outfits" class="option-grid"></div>
+          </div>
+          <div class="custom-section">
+            <label>HAIR STYLE</label>
+            <div id="opt-hair" class="option-grid"></div>
+          </div>
+          <div class="custom-section">
+            <label>WEAPONS &amp; ACCESSORIES WHEEL</label>
+            <button id="btn-open-wheel-from-custom" class="rstar-nav-btn full" type="button">OPEN RADIAL LOADOUT WHEEL ◯</button>
+          </div>
+          <div class="custom-section">
+            <label>PERSONAL VEHICLE</label>
+            <div id="opt-vehicles" class="option-grid"></div>
+          </div>
+          <div class="custom-section">
+            <label>TRAIT / PERK</label>
+            <div id="opt-perks" class="option-grid"></div>
+          </div>
+        </div>
+
+        <button id="btn-custom-deploy" class="rstar-primary-btn full" type="button">CONFIRM &amp; CONTINUE</button>
+      </aside>
+    </section>
+
+    <!-- MODAL: SETTINGS (CLEAN — NO TIME DISPLAY) -->
+    <section id="screen-settings" class="screen modal-overlay">
+      <div class="modal-shell small">
+        <header class="modal-header">
+          <div class="modal-title-group">
+            <button id="btn-settings-back" class="rstar-icon-btn" type="button">←</button>
+            <div>
+              <h2>CONTROLS &amp; RADAR</h2>
+              <p>Navigation &amp; City Traffic</p>
+            </div>
+          </div>
+        </header>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Rotating Radar</strong>
+              <span>Lock North-Up or rotate with heading</span>
+            </div>
+            <button id="btn-toggle-radar-rot" class="tab-btn" type="button">OFF</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Traffic Density</strong>
+              <span>City &amp; highway ambient vehicles</span>
+            </div>
+            <button id="btn-toggle-traffic" class="tab-btn active" type="button">HIGH</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script defer src="./game.bundle.js"></script>
+</body>
+</html>

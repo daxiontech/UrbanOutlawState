@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Urban Outlaw State</string>
+    <string name="studio_name">DAKINORA</string>
+    <string name="build_tag">DAY 1 FOUNDATION BUILD</string>
+    <string name="world_scale">77.4 KM² NEW YORK STATE</string>
+    <string name="menu_enter_state">ENTER STATE</string>
+    <string name="menu_resume_state">RESUME ROAM</string>
+    <string name="menu_protagonists">PROTAGONISTS</string>
+    <string name="menu_dual_maps">DUAL MAPS</string>
+    <string name="menu_art_gallery">ARTWORK</string>
+    <string name="menu_settings">SETTINGS</string>
+    <string name="loading_skip">ENTER WORLD</string>
+    <string name="cd_main_menu_art">Urban Outlaw State skyline main menu artwork</string>
+    <string name="cd_loading_art">Urban Outlaw State loading screen artwork</string>
+    <string name="cd_settings">Open game settings</string>
+    <string name="cd_back">Navigate back</string>
+</resources>
